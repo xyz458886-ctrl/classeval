@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="课堂评价">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>学生课堂管理评价系统</title>
+<link rel="stylesheet" href="./mobile.css">
+<style>
+:root{
+  --primary:#2c6fbb;--primary-dark:#1f4e85;--accent:#e8f1fa;
+  --good:#2e7d32;--good-bg:#e8f5e9;--bad:#c62828;--bad-bg:#fdecea;
+  --warn:#f9a825;--gray:#f2f4f7;--border:#d5dbe1;--text:#233;--muted:#7a8694;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;color:var(--text);background:#eef1f5;}
+header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:18px 24px;box-shadow:0 2px 8px #0002;}
+header h1{margin:0;font-size:22px;letter-spacing:1px;}
+header p{margin:4px 0 0;font-size:12px;opacity:.85;}
+.class-switch{display:flex;align-items:center;gap:12px;padding:10px 24px;background:#fff;border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:0;z-index:60;box-shadow:0 1px 3px #0001;}
+.cs-label{font-size:13px;color:var(--muted);font-weight:600;}
+.cs-opts{display:flex;gap:6px;flex-wrap:wrap;}
+.cs-btn{padding:7px 16px;border:1px solid var(--border);background:#fafbfc;color:var(--text);border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;}
+.cs-btn:hover{background:var(--accent);border-color:var(--primary);}
+.cs-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.cs-badge{margin-left:auto;font-size:12px;color:var(--primary-dark);background:var(--accent);border-radius:6px;padding:3px 10px;}
+nav{display:flex;gap:6px;padding:10px 24px;background:#f7f9fc;border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:49px;z-index:50;}
+nav button{flex:1;min-width:120px;padding:9px 12px;border:1px solid var(--border);background:#fafbfc;color:var(--text);border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s;}
+nav button:hover{background:var(--accent);border-color:var(--primary);}
+nav button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+main{padding:18px 24px 60px;max-width:1500px;margin:0 auto;}
+.tab{display:none;}
+.tab.active{display:block;}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 3px #0001;}
+.card h2{margin:0 0 14px;font-size:17px;color:var(--primary-dark);border-left:4px solid var(--primary);padding-left:10px;}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.row label{font-size:13px;color:var(--muted);}
+select,input[type=text],input[type=number],input[type=date],input[type=file],button.btn{
+  padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:#fff;color:var(--text);
+}
+select:focus,input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px #2c6fbb22;}
+button.btn{background:var(--primary);color:#fff;border-color:var(--primary);cursor:pointer;font-weight:600;transition:.15s;}
+button.btn:hover{background:var(--primary-dark);}
+button.btn.ghost{background:#fff;color:var(--primary);}
+button.btn.ghost:hover{background:var(--accent);}
+button.btn.danger{background:var(--bad);border-color:var(--bad);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{padding:5px 6px;border:1px solid var(--border);text-align:center;white-space:nowrap;}
+th{background:var(--accent);color:var(--primary-dark);position:sticky;top:0;z-index:1;}
+tbody tr:nth-child(even){background:#fafcfe;}
+input.score{width:62px;text-align:center;padding:4px;border:1px solid #ccd; border-radius:5px;}
+input.score:focus{outline:none;border-color:var(--primary);}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;}
+.badge.A{background:#1f7a1f;} .badge.B{background:#2c6fbb;} .badge.C{background:#f9a825;color:#5b4300;} .badge.D{background:#c62828;}
+.legend{font-size:12px;color:var(--muted);margin-top:6px;}
+.tag{display:inline-block;background:var(--accent);color:var(--primary-dark);border-radius:6px;padding:2px 8px;font-size:12px;margin:2px;}
+.good{color:var(--good);font-weight:700;} .bad{color:var(--bad);font-weight:700;}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px;}
+.summary-box{background:var(--gray);border-radius:8px;padding:10px;text-align:center;}
+.summary-box b{display:block;font-size:20px;color:var(--primary-dark);}
+.scrollx{overflow-x:auto;}
+.note{font-size:12px;color:var(--muted);background:#fff8e1;border-left:3px solid var(--warn);padding:8px 12px;border-radius:6px;margin-bottom:12px;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;display:none;z-index:999;box-shadow:0 4px 12px #0004;}
+.eval-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.eval-col{background:#fcfdfe;border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.eval-col-title{font-size:14px;font-weight:800;padding:4px 8px;border-radius:6px;display:inline-block;margin-bottom:4px;}
+.eval-col-title.good{color:var(--good);background:var(--good-bg);}
+.eval-col-title.bad{color:var(--bad);background:var(--bad-bg);}
+.eval-col-sub{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.eval-row-table{width:100%;border-collapse:collapse;}
+.eval-row-table tr{border-bottom:1px dashed #e2e6ea;}
+.eval-row-table tr:last-child{border-bottom:none;}
+.eval-row-table td{padding:7px 6px;font-size:13px;text-align:left;vertical-align:middle;}
+.eval-row-table td.it-name{font-weight:600;color:var(--text);}
+.eval-row-table td.it-name .it-idx{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:var(--accent);color:var(--primary-dark);font-size:11px;font-weight:700;margin-right:6px;}
+.eval-row-table td.it-check{width:46px;text-align:right;}
+.eval-row-table input[type=checkbox]{transform:scale(1.3);cursor:pointer;accent-color:var(--primary);}
+.eval-row-table tr.on-good{background:#f1faf2;}
+.eval-row-table tr.on-bad{background:#fef3f2;}
+@media(max-width:900px){ .eval-layout{grid-template-columns:1fr;} }
+.item-stat{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:2px 8px;font-size:11px;margin:2px;}
+.item-stat .dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+.item-stat .dot.g{background:var(--good);} .item-stat .dot.r{background:var(--bad);}
+.roster-search #rosterSearch{flex:1;min-width:220px;padding:8px 12px;border-radius:8px;}
+.roster-search .tag{background:#fff3cd;color:#7a5b00;border:1px solid #ffe08a;}
+mark.hit{background:#fff3a0;color:#5b4300;border-radius:3px;padding:0 2px;}
+.eval-search{margin-bottom:10px;align-items:center;}
+.eval-search #evalSearch{flex:1;min-width:200px;padding:8px 12px;border-radius:8px;font-size:13px;}
+.eval-search .tag{background:#e8f1fa;color:var(--primary-dark);border:1px solid #c7dcf2;}
+.eval-search .hint{font-size:11px;color:var(--muted);}
+mark.hit2{background:#fff3a0;color:#5b4300;border-radius:3px;padding:0 2px;}
+/* 课堂表现汇总一览表 */
+.summary-tbl th .sortable{cursor:pointer;user-select:none;}
+.summary-tbl th .sortable:after{content:" ⇅";opacity:.4;font-size:10px;}
+.summary-tbl th .sortable.asc:after{content:" ↑";opacity:1;color:var(--primary);}
+.summary-tbl th .sortable.desc:after{content:" ↓";opacity:1;color:var(--primary);}
+.score-pos{color:var(--good);font-weight:700;}
+.score-neg{color:var(--bad);font-weight:700;}
+.ov-card{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.ov-mini{flex:1;min-width:150px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.ov-mini b{display:block;font-size:22px;color:var(--primary-dark);}
+.ov-mini span{font-size:12px;color:var(--muted);}
+.board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px;}
+.board{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:#fcfdfe;}
+.board h4{margin:0 0 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;}
+.board h4 .bc{display:inline-block;width:10px;height:10px;border-radius:3px;}
+.board.praise h4 .bc{background:var(--good);}
+.board.critic h4 .bc{background:var(--bad);}
+.board ol{margin:0;padding-left:20px;font-size:12.5px;}
+.board ol li{padding:2px 0;border-bottom:1px dashed #eef1f4;}
+.board ol li:last-child{border-bottom:none;}
+.board ol li .rn{color:var(--muted);margin-right:6px;}
+.board ol li .rv{float:right;font-weight:700;}
+.board.praise ol li .rv{color:var(--good);}
+.board.critic ol li .rv{color:var(--bad);}
+.board .empty{font-size:12px;color:var(--muted);}
+.board.trend h4 .bc{background:var(--primary);}
+.board.trend ol li .rv{color:var(--primary);}
+.board.trend .trend-delta{font-size:11px;color:var(--muted);margin-left:4px;}
+.board .tag-trend{display:inline-block;font-size:10px;color:#5b4300;background:#fff3cd;border-radius:6px;padding:0 5px;margin-left:4px;}
+/* ---------- 登录 / 账户 ---------- */
+#loginWrap{position:fixed;inset:0;background:linear-gradient(135deg,#2c6fbb,#1f4e85);display:flex;align-items:center;justify-content:center;z-index:1000;}
+#loginCard{background:#fff;border-radius:14px;padding:28px 30px;width:340px;max-width:92vw;box-shadow:0 8px 30px #0004;text-align:center;}
+#loginCard h2{margin:0 0 6px;color:var(--primary-dark);font-size:20px;}
+#loginCard p.sub{margin:0 0 16px;font-size:12px;color:var(--muted);}
+#loginCard label{display:block;text-align:left;font-size:12px;color:var(--muted);margin:8px 0 4px;font-weight:600;}
+#loginCard input[type=text],#loginCard input[type=password]{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:14px;}
+#loginCard .err{color:var(--bad);font-size:12px;min-height:16px;margin-top:8px;text-align:left;}
+#loginCard .btn{width:100%;margin-top:14px;padding:10px;font-size:15px;}
+#loginCard .lock{font-size:12px;color:var(--muted);margin-top:8px;}
+#loginCard .fp{margin-top:12px;font-size:12px;}
+#loginCard .fp a{color:var(--primary);text-decoration:none;border-bottom:1px dashed var(--primary);}
+#loginCard .fp a:hover{color:var(--primary-dark);}
+.fp-modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:2000;}
+.fp-card{background:#fff;border-radius:12px;padding:22px 24px;width:360px;max-width:92vw;box-shadow:0 8px 30px #0004;text-align:center;}
+.fp-card h3{margin:0 0 8px;color:var(--primary-dark);font-size:16px;}
+.fp-card p{margin:6px 0;font-size:13px;color:var(--text);text-align:left;line-height:1.6;}
+.fp-card .fp-tip{font-size:12px;color:var(--muted);background:var(--accent);border-radius:8px;padding:8px 10px;margin:8px 0;text-align:left;}
+.fp-card input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-top:4px;}
+.fp-card .row2{display:flex;gap:8px;margin-top:12px;}
+.fp-card .row2 button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-size:13px;font-weight:600;}
+.fp-card .row2 .ok{background:var(--primary);color:#fff;border-color:var(--primary);}
+.fp-card .err{color:var(--bad);font-size:12px;min-height:14px;margin-top:6px;text-align:left;}
+#appMain{display:none;}
+#appMain.in{display:block;}
+.user-area{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;}
+.user-area .u-tag{background:var(--accent);color:var(--primary-dark);border-radius:6px;padding:4px 10px;font-weight:600;}
+.user-area .u-tag .role{font-size:10px;color:var(--muted);margin-left:4px;}
+.user-area button{padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:7px;cursor:pointer;font-size:12px;}
+.user-area button:hover{background:var(--accent);}
+.acct-table td,.acct-table th{font-size:12.5px;}
+.acct-table .me{background:#eaf3fb;}
+.init-hint{font-size:12px;color:var(--muted);margin-top:6px;text-align:left;}
+</style>
+</head>
+<body>
+<header>
+  <h1>学生课堂管理评价系统</h1>
+  <p>高三3班 · 高三5班 ｜ 课堂表现评价（表扬6项/批评6项）+ 15次测验成绩（自动ABCD四分位）+ 等级次数统计</p>
+</header>
+<!-- 登录 / 初始化管理员 -->
+<div id="loginWrap">
+  <div id="loginCard">
+    <div id="loginBox">
+      <h2 id="loginTitle">登录</h2>
+      <p class="sub" id="loginSub">学生课堂管理评价系统</p>
+      <label>用户名</label>
+      <input id="lgUser" type="text" autocomplete="username" placeholder="请输入用户名">
+      <label>密码</label>
+      <input id="lgPass" type="password" autocomplete="current-password" placeholder="请输入密码">
+      <div class="err" id="lgErr"></div>
+      <button class="btn" id="btnLogin">登录</button>
+      <div class="lock" id="lgLock"></div>
+      <div class="fp"><a href="javascript:void(0)" id="linkForgot">忘记密码？</a></div>
+    </div>
+    <div id="initBox" style="display:none;">
+      <h2>初始化管理员</h2>
+      <p class="sub">首次使用，请设置管理员账号（admin）</p>
+      <label>管理员用户名</label>
+      <input id="itUser" type="text" value="admin">
+      <label>管理员密码</label>
+      <input id="itPass" type="password" value="123" placeholder="建议修改为自己易记的密码">
+      <label>确认密码</label>
+      <input id="itPass2" type="password" value="123">
+      <div class="err" id="itErr"></div>
+      <button class="btn" id="btnInit">确认并完成初始化</button>
+      <div class="init-hint">初始化后可用该账号登录，登录后可在"⑦ 账户管理"中添加教师账号、修改密码。</div>
+    </div>
+    <!-- 忘记密码对话框 -->
+    <div id="fpModal" class="fp-modal" style="display:none;">
+      <div class="fp-card">
+        <h3>忘记密码</h3>
+        <p>密码由<b>系统管理员</b>统一管理。请按以下步骤处理：</p>
+        <div class="fp-tip" id="fpTip">① 联系本系统管理员（默认账号 <b>admin</b>）；<br>② 管理员登录后进入「⑦ 账户管理」，点击该账号的「重置密码」按钮即可为你设置新密码。</div>
+        <p style="font-size:12px;color:var(--muted);">若你是管理员且遗忘密码，需在本机浏览器清除本站点 localStorage 后重新初始化。</p>
+        <div class="row2">
+          <button id="fpCancel" style="background:#fff;color:var(--text);">关闭</button>
+          <button id="fpOk" class="ok">我知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="appMain">
+<div id="classSwitch" class="class-switch">
+  <span class="cs-label">当前管理班级：</span>
+  <div class="cs-opts" role="tablist">
+    <button class="cs-btn active" data-cls="">全部（总览）</button>
+    <button class="cs-btn" data-cls="高三3班">高三3班</button>
+    <button class="cs-btn" data-cls="高三5班">高三5班</button>
+  </div>
+  <span id="classBadge" class="cs-badge">全部 · 102 人</span>
+</div>
+<nav>
+  <button class="tabbtn active" data-tab="roster">① 学生名册</button>
+  <button class="tabbtn" data-tab="evaluate">② 课堂表现评价</button>
+  <button class="tabbtn" data-tab="scores">③ 成绩管理</button>
+  <button class="tabbtn" data-tab="grades">④ 等级统计</button>
+  <button class="tabbtn" data-tab="data">⑤ 数据备份</button>
+  <button class="tabbtn" data-tab="ov">⑥ 课堂表现汇总</button>
+  <button class="tabbtn" data-tab="account">⑦ 账户管理</button>
+  <div class="user-area" id="userArea" style="margin-left:auto;display:none;">
+    <span class="u-tag" id="uTag"></span>
+    <button id="btnLogout" title="退出登录">退出</button>
+  </div>
+</nav>
+<main>
+  <section class="tab active" id="tab-roster">
+    <div class="card">
+      <h2>学生名册管理</h2>
+      <div class="note">系统已内置高三3班（53人）、高三5班（49人）名单。可保留、清空后重新导入 Excel（需含"班级/姓名"两列），或手动添加。导入使用 SheetJS（CDN），首次导入需联网。</div>
+      <div class="row">
+        <label>班级：</label>
+        <select id="addClass"><option>高三3班</option><option>高三5班</option></select>
+        <label>姓名：</label>
+        <input id="addName" type="text" placeholder="输入学生姓名">
+        <button class="btn" id="btnAdd">添加学生</button>
+        <button class="btn ghost" id="btnLoadBuiltin">载入内置名单</button>
+        <button class="btn danger" id="btnClearRoster">清空名册</button>
+        <label style="margin-left:auto;">导入名单Excel：</label>
+        <input type="file" id="fileRoster" accept=".xlsx,.xls,.csv">
+      </div>
+      <div class="row"><span id="rosterCount" class="tag">共 0 人</span>
+        <label style="margin-left:auto;">名册筛选：</label>
+        <select id="rosterFilter"><option value="">全部</option><option>高三3班</option><option>高三5班</option></select>
+      </div>
+      <div class="row roster-search">
+        <label>🔍 搜索姓名：</label>
+        <input id="rosterSearch" type="text" placeholder="输入学生姓名关键字，实时过滤（支持模糊匹配）">
+        <button class="btn ghost" id="btnClearSearch" type="button">清除</button>
+        <span id="searchHit" class="tag" style="display:none;"></span>
+      </div>
+      <div class="scrollx"><table id="tblRoster"><thead><tr><th>学号</th><th>班级</th><th>姓名</th><th>操作</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+  <section class="tab" id="tab-evaluate">
+    <div class="card">
+      <h2>课堂表现评价（每日一评）</h2>
+      <div class="note">每位同学每天一评价。勾选当日的<b class="good">表扬项</b>（每项 <b>+2 分</b>）与<b class="bad">批评项</b>（每项 <b>−2 分</b>），系统按<b>每日 / 每周 / 每月 / 每学期 / 一学年</b>五级汇总累计得分，并统计各单项累计获得次数。每日可多次修改，以最后一次保存为准。</div>
+      <div class="row">
+        <label>班级：</label><select id="evalClass"></select>
+        <label>学生：</label><select id="evalStudent"></select>
+        <label>日期：</label><input type="date" id="evalDate">
+        <button class="btn" id="btnNewEval">新建/打开当日评价</button>
+      </div>
+      <div class="row eval-search">
+        <label>🔍 搜学生姓名：</label>
+        <input id="evalSearch" type="text" placeholder="输入学生姓名关键字，实时过滤下方学生下拉（支持模糊匹配）">
+        <button class="btn ghost" id="btnClearEvalSearch" type="button">清除</button>
+        <span id="evalSearchHit" class="tag" style="display:none;"></span>
+        <span class="hint">提示：输入后下拉仅显示匹配学生；命中唯一时自动选中</span>
+      </div>
+      <div class="eval-layout">
+        <div class="eval-col eval-good">
+          <div class="eval-col-title good">👍 表扬项（6项）</div>
+          <div class="eval-col-sub">勾选当日获得的表扬项，每项一行</div>
+          <table class="eval-row-table" id="tblPraise"><tbody></tbody></table>
+        </div>
+        <div class="eval-col eval-bad">
+          <div class="eval-col-title bad">👎 批评项（6项）</div>
+          <div class="eval-col-sub">勾选当日发生的批评项，每项一行</div>
+          <table class="eval-row-table" id="tblCritic"><tbody></tbody></table>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn" id="btnSaveEval">保存当日评价</button>
+        <span id="evalSavedTag" class="tag" style="display:none;background:var(--good-bg);color:var(--good);"></span>
+      </div>
+      <div style="margin-top:14px;"><h2 style="font-size:15px;">汇总（表扬 +2 / 批评 −2）</h2>
+        <div class="summary-grid">
+          <div class="summary-box"><b id="sumDay">0</b>今日得分</div>
+          <div class="summary-box"><b id="sumWeek">0</b>本周累计</div>
+          <div class="summary-box"><b id="sumMonth">0</b>本月累计</div>
+          <div class="summary-box"><b id="sumTerm">0</b>本学期累计</div>
+          <div class="summary-box"><b id="sumYear">0</b>一学年累计</div>
+        </div>
+        <div class="legend" style="margin-top:8px;">得分 = 表扬项数×2 − 批评项数×2。每周=本周（周一至今）累计；每月=本月累计；每学期=按学年上下学期划分（8月前为上学期，8月起为下学期）；一学年=两学期累计之和。</div>
+        <div style="margin-top:12px;"><b style="font-size:12px;color:var(--good);">表扬各项累计次数：</b><span id="praiseStat"></span></div>
+        <div style="margin-top:6px;"><b style="font-size:12px;color:var(--bad);">批评各项累计次数：</b><span id="criticStat"></span></div>
+      </div>
+    </div>
+  </section>
+  <section class="tab" id="tab-scores">
+    <div class="card">
+      <h2>15次测验成绩管理</h2>
+      <div class="note">填入分数后，系统按<b>每次测验成绩每四分之一（四分位）</b>自动评定 A/B/C/D，并自动计算班级排名（班内按平均分）、校排名（全年级）。等级统计切换到"④ 等级统计"查看各等级获得次数。</div>
+      <div class="row">
+        <label>测验：</label><select id="examSel"></select>
+        <label>考试名称：</label><input id="examName" type="text" placeholder="如 第一次月考">
+        <label>考试日期：</label><input id="examDate" type="date">
+        <button class="btn" id="btnSaveExam">保存本次测验信息</button>
+        <span id="examInfo" class="tag"></span>
+      </div>
+      <div class="scrollx"><table id="tblScore"><thead><tr><th>学号</th><th>班级</th><th>姓名</th><th>分数</th><th>等级</th><th>班级排名</th><th>校排名</th></tr></thead><tbody></tbody></table></div>
+      <div class="legend">等级划分：A=前25%｜B=25%-50%｜C=50%-75%｜D=后25%（按当次测验全年级成绩四分位）。平均分为该生15次测验均值。</div>
+      <div class="row">
+        <button class="btn" id="btnExportExamXlsx" type="button">📤 导出当前测验为 Excel</button>
+        <button class="btn ghost" id="btnExportAllExamsXlsx" type="button">📦 导出全部15次测验为一个 Excel</button>
+        <span class="tag">导出字段：学号 / 班级 / 姓名 / 分数 / 等级 / 班级排名 / 校排名（文件名含考试名称与日期）</span>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3 style="margin:0 0 8px;">📥 从 Excel 导入本次测验成绩</h3>
+        <div class="note">选择已选测验（测验1–测验15），上传 Excel（.xlsx/.xls/.csv）。文件首行为表头，需含<b>姓名列</b>与<b>分数列</b>（可选含班级列，用于同名区分）。系统按姓名匹配名册，自动写入分数并刷新等级 / 班级排名 / 校排名。未匹配到的学生会在日志中列出。</div>
+        <div class="row">
+          <label>姓名列：</label><select id="impColName"><option value="auto">自动识别</option><option value="0">第1列</option><option value="1">第2列</option><option value="2">第3列</option><option value="3">第4列</option></select>
+          <label>分数列：</label><select id="impColScore"><option value="auto">自动识别</option><option value="0">第1列</option><option value="1">第2列</option><option value="2">第3列</option><option value="3">第4列</option></select>
+          <label>班级列(可选)：</label><select id="impColClass"><option value="">无</option><option value="0">第1列</option><option value="1">第2列</option><option value="2">第3列</option><option value="3">第4列</option></select>
+        </div>
+        <div class="row">
+          <input type="file" id="fileScoreImport" accept=".xlsx,.xls,.csv">
+          <button class="btn" id="btnImportScores">导入成绩并更新排名</button>
+          <span id="impScoreLog" class="tag"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tab" id="tab-grades">
+    <div class="card">
+      <h2>15次测验等级次数统计</h2>
+      <div class="note">统计每位学生在 15 次测验中各获得 A/B/C/D 的次数（次数合计应为 15）。可切换班级查看。</div>
+      <div class="row"><label>班级：</label><select id="gradeClass"><option value="">全部</option><option>高三3班</option><option>高三5班</option></select></div>
+      <div class="scrollx"><table id="tblGrade"><thead><tr><th>学号</th><th>班级</th><th>姓名</th><th>平均分</th><th>A次数</th><th>B次数</th><th>C次数</th><th>D次数</th><th>合计</th><th>A率</th></tr></thead><tbody></tbody></table></div>
+      <div class="legend">A率 = A次数 / 15。合计列恒为 15（已参加测验均计一次）。</div>
+    </div>
+  </section>
+  <section class="tab" id="tab-data">
+    <div class="card">
+      <h2>数据备份 / 恢复</h2>
+      <div class="note">所有数据保存在浏览器本地（localStorage）。建议定期导出备份；换浏览器/电脑时用"导入备份"恢复。导入名单 Excel 需含"班级/姓名"列（首行表头）。</div>
+      <div class="row">
+        <button class="btn" id="btnExport">导出备份(JSON)</button>
+        <button class="btn ghost" id="btnImport">导入备份(JSON)</button>
+        <input type="file" id="fileImport" accept=".json" style="display:none;">
+        <button class="btn danger" id="btnReset">重置全部数据</button>
+      </div>
+      <div class="row"><label>示例数据：</label><button class="btn ghost" id="btnFillDemo">为全体学生生成15次随机示例成绩</button></div>
+    </div>
+  </section>
+  <section class="tab" id="tab-ov">
+    <div class="card">
+      <h2>课堂表现汇总一览表</h2>
+      <div class="note">以全班视角汇总每位学生的课堂表现（表扬 +2 / 批评 −2）。数据随顶部<b>班级切换器</b>联动：选"高三3班/高三5班"仅统计该班，选"全部"显示两班。下方概览卡片为该班整体统计，表格可按列排序。</div>
+      <div class="ov-card" id="ovCards"></div>
+      <div class="board-grid" id="ovBoard"></div>
+      <div class="row">
+        <label>班级：</label><select id="ovClass"><option value="">全部</option><option>高三3班</option><option>高三5班</option></select>
+        <label>排序：</label><select id="ovSort">
+          <option value="score_desc">总得分（高→低）</option>
+          <option value="score_asc">总得分（低→高）</option>
+          <option value="praise_desc">表扬次数（高→低）</option>
+          <option value="critic_desc">批评次数（高→低）</option>
+          <option value="name_asc">按姓名（A→Z）</option>
+        </select>
+        <button class="btn ghost" id="btnExportOv">导出本表为CSV</button>
+        <span id="ovCount" class="tag"></span>
+      </div>
+      <div class="scrollx"><table class="summary-tbl" id="tblOv"><thead><tr>
+        <th>学号</th><th>班级</th><th class="sortable" data-sk="name">姓名</th>
+        <th class="sortable" data-sk="praise">表扬次数</th><th class="sortable" data-sk="critic">批评次数</th>
+        <th class="sortable" data-sk="week">本周得分</th><th class="sortable" data-sk="month">本月得分</th>
+        <th class="sortable" data-sk="term">本学期得分</th><th class="sortable" data-sk="year">一学年得分</th>
+        <th class="sortable" data-sk="score">总得分</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="legend">总得分 = 该生所有已记录评价的（表扬×2 − 批评×2）累加；本周/本月/学期/学年含义同"② 课堂表现评价"汇总区。导出 CSV 可用 Excel 打开存档。</div>
+    </div>
+  </section>
+  <section class="tab" id="tab-account">
+    <div class="card">
+      <h2>账户管理</h2>
+      <div class="note" id="acctNote">管理员（admin）可添加教师账号、重置密码、删除账号；普通教师仅可修改自己的密码。至少需要保留一个管理员账号。</div>
+      <div class="row">
+        <label>用户名：</label><input id="acUser" type="text" placeholder="登录用户名">
+        <label>显示名：</label><input id="acDisp" type="text" placeholder="姓名/昵称（可选）">
+        <label>初始密码：</label><input id="acPass" type="text" placeholder="初始密码" value="123">
+        <label>角色：</label>
+        <select id="acRole"><option value="teacher">教师（使用系统）</option><option value="admin">管理员（可管账户）</option></select>
+        <button class="btn" id="btnAcAdd">添加账号</button>
+      </div>
+      <div class="scrollx"><table class="acct-table" id="tblAcct"><thead><tr>
+        <th>用户名</th><th>显示名</th><th>角色</th><th>操作</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="legend" id="acctMe"></div>
+    </div>
+    <div class="card">
+      <h2>修改我的密码</h2>
+      <div class="row">
+        <label>当前密码：</label><input id="chOld" type="password">
+        <label>新密码：</label><input id="chNew" type="password">
+        <label>确认新密码：</label><input id="chNew2" type="password">
+        <button class="btn" id="btnChPass">修改密码</button>
+      </div>
+      <div class="err" id="chErr" style="color:var(--bad);font-size:12px;"></div>
+    </div>
+  </section>
+</main>
+</div><!-- /appMain -->
+<div id="toast"></div>
+
+<script>
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return document.querySelectorAll(s); };
+var toast = function(m){
+  var t = $('#toast'); t.textContent = m; t.style.display = 'block';
+  setTimeout(function(){ t.style.display = 'none'; }, 2200);
+};
+var CLS = ['高三3班','高三5班'];
+var PRAISE = ['回答问题正确','完美完成预习','测验成绩优异','完成布置作业','错题本完成出色','课堂认真听讲'];
+var CRITIC = ['课堂注意力不集中(睡觉/打盹)','上课期间去卫生间','上课期间随意说话','惩罚性作业检查','作业没有上交','完全没有预习'];
+var EXAM_COUNT = 15;
+var BUILTIN = {
+  '高三3班': '张家铭 李雨菲 鹿元耀 祁鑫源 朱欣乐 刘语轩 王佳鹏 姚秋安 付滢心 伏卓然 李家州 杨一依 韩昕冉 李傲琦 蔺启宸 王千方 仝桉绮 王冠尧 张举轻 王永康 赵玥灵 刘又熙 段聪政 林翔 尹宸逸 李相国 王悠地 张梓奥 刘子玉 徐梓珺 梁舒涵 麻皓铭 李三申 张佑祺 付程玉珊 马弋翔 孔维满 黄宇杰 王睿泽 李振硕 张成铭 宗浩宇 王少凡 王心怡 邢继凯 郭雨涵 施茗晨 王若丞 周长轩 张雅涵 李冠燃 孙嘉梁 张博宇'.split(' '),
+  '高三5班': '王致远 王天宇 张宇凡 张晓东 孟子耀 常诚语 贾智尧 王晨懿 刘丰恺 刘文轩 李之轶 刘奥博 肖俊宇 吴泓萱 孙唯惜 庄轶麟 司知恒 张新博 邵嘉懿 许潇月 刘芮彤 高子辰 邱梓涵 葛潇阳 董释泽 梁晓桐 孙艺嘉 王雯雯 张钟文 刘尚佳 刘俊杰 陈奕颖 李雨泽 黄煜婕 单星璐 田贺中 刘思琪 佟可歆 高旭东 薛书函 吴雨欣 姚雨彤 郭金杭 杨俊琪 陆明宇 王烁宇 李思晓 曾子涵 徐子谦'.split(' ')
+};
+function clsID(cls, idx){ return (cls==='高三3班'?'3':'5') + String(idx).padStart(2,'0'); }
+function loadDB(){ try { return JSON.parse(localStorage.getItem('skms')||'null'); } catch(e){ return null; } }
+function saveDB(db){ localStorage.setItem('skms', JSON.stringify(db)); }
+// ---------- 账户 ----------
+function loadAccounts(){ try { return JSON.parse(localStorage.getItem('skms_accounts')||'null'); } catch(e){ return null; } }
+function saveAccounts(list){ localStorage.setItem('skms_accounts', JSON.stringify(list)); }
+function getCurUser(){ try { return JSON.parse(localStorage.getItem('skms_cur_user')||'null'); } catch(e){ return null; } }
+function setCurUser(u){ if(u) localStorage.setItem('skms_cur_user', JSON.stringify(u)); else localStorage.removeItem('skms_cur_user'); }
+function findAccount(name){ var list=loadAccounts()||[]; name=(name||'').trim().toLowerCase(); return list.find(function(a){return a.username.toLowerCase()===name;})||null; }
+function ensureAdminInit(){
+  var list=loadAccounts();
+  if(list && list.length) return; // 已初始化
+  // 首次：进入初始化模式
+  $('#loginBox').style.display='none'; $('#initBox').style.display='block';
+  $('#loginWrap').style.display='flex'; $('#appMain').classList.remove('in');
+}
+function loginOk(acc){
+  setCurUser({username:acc.username, displayName:acc.displayName||acc.username, role:acc.role});
+  $('#loginWrap').style.display='none'; $('#appMain').classList.add('in');
+  refreshUserArea(); renderAcct(); initApp(); // 首次登录后初始化业务数据并渲染
+}
+function refreshUserArea(){
+  var u=getCurUser(); var nav=document.querySelector('nav'); var ua=$('#userArea');
+  if(!u){ ua.style.display='none'; return; }
+  ua.style.display='flex';
+  $('#uTag').innerHTML=escHtml(u.displayName||u.username)+' <span class="role">('+(u.role==='admin'?'管理员':'教师')+')</span>';
+  // 账户管理tab仅admin可见
+  $$('.tabbtn').forEach(function(b){ if(b.dataset.tab==='account') b.style.display=(u.role==='admin'?'flex':'none'); });
+  if(u.role!=='admin'){ var t=$('#tab-account'); if(t) t.classList.remove('active'); }
+}
+function escHtml(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function logout(){ setCurUser(null); location.reload(); }
+// 账户登录/初始化绑定
+function bindAccount(){
+  $('#btnLogin').addEventListener('click', doLogin);
+  $('#lgPass').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+  $('#lgUser').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+  $('#btnInit').addEventListener('click', doInit);
+  $('#btnLogout').addEventListener('click', logout);
+  $('#btnAcAdd').addEventListener('click', acAdd);
+  $('#btnChPass').addEventListener('click', chPass);
+  // 忘记密码
+  $('#linkForgot').addEventListener('click', openForgot);
+  $('#fpCancel').addEventListener('click', closeForgot);
+  $('#fpOk').addEventListener('click', closeForgot);
+}
+function openForgot(){
+  $('#fpModal').style.display='flex';
+  // 若登录框已输入用户名，提示管理员可直接定位该账号
+  var name=($('#lgUser').value||'').trim();
+  if(name){ $('#fpTip').innerHTML='① 联系本系统管理员（默认账号 <b>admin</b>）；<br>② 管理员登录后进入「⑦ 账户管理」，在账号列表中找到「<b>'+escHtml(name)+'</b>」并点击「重置密码」即可为你设置新密码。'; }
+  else { $('#fpTip').innerHTML='① 联系本系统管理员（默认账号 <b>admin</b>）；<br>② 管理员登录后进入「⑦ 账户管理」，点击该账号的「重置密码」按钮即可为你设置新密码。'; }
+}
+function closeForgot(){ $('#fpModal').style.display='none'; }
+function doLogin(){
+  var name=($('#lgUser').value||'').trim(), pass=($('#lgPass').value||'');
+  var err=$('#lgErr'); err.textContent='';
+  if(!name||!pass){ err.textContent='请输入用户名和密码'; return; }
+  var acc=findAccount(name);
+  if(!acc || acc.password!==pass){ addFail(); err.innerHTML='用户名或密码错误。<a href="javascript:void(0)" id="lgForgotLink" style="color:var(--bad);text-decoration:underline;">忘记密码？</a>'; bindLoginForgot(); return; }
+  resetFail(); loginOk(acc);
+}
+function bindLoginForgot(){ var lk=$('#lgForgotLink'); if(lk) lk.addEventListener('click', openForgot); }
+function doInit(){
+  var name=($('#itUser').value||'').trim(), p1=($('#itPass').value||''), p2=($('#itPass2').value||''), err=$('#itErr');
+  err.textContent='';
+  if(!name){ err.textContent='请输入管理员用户名'; return; }
+  if(p1.length<3){ err.textContent='密码至少 3 位'; return; }
+  if(p1!==p2){ err.textContent='两次输入的密码不一致'; return; }
+  if(findAccount(name)){ err.textContent='该用户名已存在'; return; }
+  var list=loadAccounts()||[];
+  list.push({username:name, password:p1, role:'admin', displayName:name});
+  saveAccounts(list); $('#initBox').style.display='none'; $('#loginBox').style.display='block';
+  $('#loginSub').textContent='管理员已初始化，请使用新账号登录';
+  toast('初始化成功，请登录');
+}
+var failCount=0, failLockUntil=0;
+function addFail(){ failCount++; if(failCount>=3){ failLockUntil=Date.now()+5000; failCount=0; $('#lgLock').textContent='失败次数过多，已锁定 5 秒'; setTimeout(function(){$('#lgLock').textContent='';},5000); } }
+function resetFail(){ failCount=0; failLockUntil=0; }
+function acAdd(){
+  var u=(($('#acUser').value)||'').trim(), d=(($('#acDisp').value)||'').trim(), p=(($('#acPass').value)||''), r=$('#acRole').value;
+  if(!u){ toast('请输入用户名'); return; } if(p.length<3){ toast('初始密码至少 3 位'); return; }
+  if(findAccount(u)){ toast('该用户名已存在'); return; }
+  var list=loadAccounts()||[]; list.push({username:u,password:p,role:r,displayName:d||u}); saveAccounts(list); renderAcct();
+  $('#acUser').value=''; $('#acDisp').value=''; $('#acPass').value='123';
+  toast('已添加账号：'+u+'（'+ (r==='admin'?'管理员':'教师') +'）');
+}
+function acReset(name){ var list=loadAccounts()||[]; var a=list.find(function(x){return x.username===name;}); if(!a) return;
+  var np=window.prompt('为「'+name+'」设置新密码（至少3位）：','123');
+  if(!np||np.length<3){ toast('已取消或密码过短'); return; }
+  a.password=np; saveAccounts(list); renderAcct();
+  toast('已重置「'+name+'」的密码为：'+np+'（请转告该用户）');
+}
+function acDel(name){ if(name===getCurUser().username){ toast('不能删除当前登录账号'); return; } var list=loadAccounts()||[]; if(list.filter(function(x){return x.role==='admin';}).length<=1 && list.find(function(x){return x.username===name;}) && list.find(function(x){return x.username===name;}).role==='admin'){ toast('至少需保留一个管理员'); return; } if(!confirm('确定删除账号 '+name+'？')) return; saveAccounts(list.filter(function(x){return x.username!==name;})); renderAcct(); toast('已删除 '+name); }
+function chPass(){
+  var u=getCurUser(); if(!u) return; var old=($('#chOld').value||''), n1=($('#chNew').value||''), n2=($('#chNew2').value||''), err=$('#chErr'); err.textContent='';
+  var acc=findAccount(u.username); if(!acc||acc.password!==old){ err.textContent='当前密码错误'; return; }
+  if(n1.length<3){ err.textContent='新密码至少 3 位'; return; } if(n1!==n2){ err.textContent='两次输入的新密码不一致'; return; }
+  acc.password=n1; var list=loadAccounts()||[]; list=list.map(function(x){return x.username===acc.username?acc:x;}); saveAccounts(list);
+  $('#chOld').value=''; $('#chNew').value=''; $('#chNew2').value=''; err.style.color='var(--good)'; err.textContent='密码已修改'; setTimeout(function(){err.textContent='';err.style.color='';},3000); toast('密码已修改');
+}
+function renderAcct(){
+  var me=getCurUser(); var list=loadAccounts()||[]; var tb=$('#tblAcct tbody'); tb.innerHTML='';
+  list.forEach(function(a){
+    var tr=document.createElement('tr'); if(me && a.username===me.username) tr.classList.add('me');
+    tr.innerHTML='<td>'+escHtml(a.username)+'</td><td>'+escHtml(a.displayName||'')+'</td><td>'+(a.role==='admin'?'管理员':'教师')+'</td>'
+      +'<td>'+(me && me.role==='admin'?'<button class="btn ghost" data-r="'+escHtml(a.username)+'">重置密码</button> <button class="btn danger" data-d="'+escHtml(a.username)+'">删除</button>':'—')+'</td>';
+    tb.appendChild(tr);
+  });
+  if(me) $('#acctMe').textContent='当前登录：'+me.displayName+'（'+me.username+'）'+(me.role==='admin'?' · 管理员':'');
+  $$('#tblAcct button[data-r]').forEach(function(b){b.addEventListener('click',function(){acReset(this.dataset.r);});});
+  $$('#tblAcct button[data-d]').forEach(function(b){b.addEventListener('click',function(){acDel(this.dataset.d);});});
+}
+function getDB(){
+  var d = loadDB();
+  if(!d || !Array.isArray(d.students)) d = { students:[], evals:{}, scores:{}, examInfo:{} };
+  if(!d.evals) d.evals = {}; if(!d.scores) d.scores = {}; if(!d.examInfo) d.examInfo = {};
+  return d;
+}
+function quartiles(arr){
+  var s = arr.slice().sort(function(a,b){return a-b;});
+  var q = function(p){ var i=(s.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i); return s[lo]+(s[hi]-s[lo])*(i-lo); };
+  return [q(0.25), q(0.5), q(0.75)];
+}
+function gradeOf(qq, sc){
+  // A=前25%(高分段) D=后25%(低分段)，qq=[q25,q50,q75]
+  if(sc >= qq[2]) return 'A';
+  if(sc >= qq[1]) return 'B';
+  if(sc >= qq[0]) return 'C';
+  return 'D';
+}
+
+/* ---------- 名册 ---------- */
+var curCls = ''; // 全局班级选择：""=全部
+function renderRoster(){
+  var db = getDB(); var tb = $('#tblRoster tbody'); tb.innerHTML = '';
+  var filt = $('#rosterFilter').value || curCls;
+  var kw = ($('#rosterSearch').value || '').trim().toLowerCase();
+  var list = db.students;
+  if(filt) list = list.filter(function(s){return s.cls===filt;});
+  if(kw) list = list.filter(function(s){ return s.name.toLowerCase().indexOf(kw) !== -1; });
+  list.forEach(function(s){
+    var tr = document.createElement('tr');
+    var nameCell = s.name;
+    if(kw){ // 高亮匹配片段
+      var i = s.name.toLowerCase().indexOf(kw);
+      if(i !== -1){ nameCell = s.name.slice(0,i) + '<mark class="hit">' + s.name.slice(i, i+kw.length) + '</mark>' + s.name.slice(i+kw.length); }
+    }
+    tr.innerHTML = '<td>'+s.id+'</td><td>'+s.cls+'</td><td>'+nameCell+'</td><td><button class="btn danger" data-del="'+s.id+'">删除</button></td>';
+    tb.appendChild(tr);
+  });
+  var c3 = db.students.filter(function(s){return s.cls==='高三3班';}).length;
+  var c5 = db.students.filter(function(s){return s.cls==='高三5班';}).length;
+  var hitTxt = kw ? ' · 匹配"'+kw+'" '+list.length+' 人' : '';
+  $('#rosterCount').textContent = '共 '+db.students.length+' 人（3班 '+c3+' / 5班 '+c5+'）· 当前显示 '+list.length+' 人'+hitTxt;
+  var sh = $('#searchHit'); if(kw){ sh.style.display='inline-block'; sh.textContent='命中 '+list.length; } else { sh.style.display='none'; }
+  if($('#rosterFilter').value !== filt) $('#rosterFilter').value = filt;
+  var ec = $('#evalClass'); ec.innerHTML = CLS.map(function(c){ return '<option>'+c+'</option>'; }).join('');
+  fillEvalStudent();
+  var gc = $('#gradeClass'); gc.innerHTML = '<option value="">全部</option><option>高三3班</option><option>高三5班</option>';
+  updateClassBadge(db);
+}
+function updateClassBadge(db){
+  db = db || getDB(); var c3 = db.students.filter(function(s){return s.cls==='高三3班';}).length;
+  var c5 = db.students.filter(function(s){return s.cls==='高三5班';}).length;
+  var txt = curCls==='高三3班' ? '高三3班 · '+c3+' 人' : curCls==='高三5班' ? '高三5班 · '+c5+' 人' : '全部 · '+(c3+c5)+' 人（3班 '+c3+' / 5班 '+c5+'）';
+  $('#classBadge').textContent = txt;
+}
+function addStudent(cls, name, id){
+  var db = getDB(); name = name.trim(); if(!name) return false;
+  if(db.students.some(function(s){ return s.cls===cls && s.name===name; })) return false;
+  var idx = db.students.filter(function(s){return s.cls===cls;}).length + 1;
+  db.students.push({ id: id || clsID(cls, idx), cls: cls, name: name });
+  saveDB(db); return true;
+}
+function loadBuiltin(){
+  var db = getDB(); db.students = [];
+  Object.keys(BUILTIN).forEach(function(cls){
+    BUILTIN[cls].forEach(function(n){ addStudent(cls, n); });
+  });
+  renderRoster(); toast('已载入内置名单（102人）');
+}
+
+/* ---------- 课堂评价 ---------- */
+function fillEvalStudent(kw){
+  var db = getDB(); var cls = $('#evalClass').value || '高三3班';
+  var list = db.students.filter(function(s){return s.cls===cls;});
+  var key = (kw || '').trim().toLowerCase();
+  if(key) list = list.filter(function(s){ return s.name.toLowerCase().indexOf(key) !== -1; });
+  var sel = $('#evalStudent');
+  sel.innerHTML = list.map(function(s){
+    var nameCell = s.name;
+    if(key){ var i = s.name.toLowerCase().indexOf(key); if(i !== -1) nameCell = s.name.slice(0,i) + '<mark class="hit2">' + s.name.slice(i, i+key.length) + '</mark>' + s.name.slice(i+key.length); }
+    return '<option value="'+s.id+'">'+nameCell+'</option>';
+  }).join('');
+  var hit = $('#evalSearchHit');
+  if(key){ hit.style.display='inline-block'; hit.textContent='匹配 '+list.length+' 人'; }
+  else { hit.style.display='none'; }
+  // 命中唯一时自动选中并刷新评价
+  if(list.length === 1 && sel.value !== list[0].id){ sel.value = list[0].id; renderEval(); }
+  return list.length;
+}
+function applyEvalSearch(){
+  var db = getDB(); var cls = $('#evalClass').value || '高三3班';
+  var key = ($('#evalSearch').value || '').trim().toLowerCase();
+  // 确保当前班级下有学生
+  var allInCls = db.students.filter(function(s){return s.cls===cls;}).length;
+  if(allInCls === 0){ $('#evalStudent').innerHTML='<option value="">（该班暂无学生）</option>'; return; }
+  fillEvalStudent(key);
+}
+function evalKey(sid, date){ return sid + '_' + date; }
+function curEvalKey(){ return evalKey($('#evalStudent').value, $('#evalDate').value); }
+function renderEvalHead(){}
+function fillEvalTables(praiseOn, criticOn){
+  var pOn = praiseOn||{}, cOn = criticOn||{};
+  var ptb = $('#tblPraise tbody'); ptb.innerHTML = '';
+  PRAISE.forEach(function(x, i){
+    var on = !!pOn[x];
+    var tr = document.createElement('tr'); tr.className = on ? 'on-good' : '';
+    tr.innerHTML = '<td class="it-name"><span class="it-idx">'+(i+1)+'</span>'+x+'</td>'
+      + '<td class="it-check"><input type="checkbox" data-grp="p" data-it="'+x+'" '+(on?'checked':'')+'></td>';
+    ptb.appendChild(tr);
+  });
+  var ctb = $('#tblCritic tbody'); ctb.innerHTML = '';
+  CRITIC.forEach(function(x, i){
+    var on = !!cOn[x];
+    var tr = document.createElement('tr'); tr.className = on ? 'on-bad' : '';
+    tr.innerHTML = '<td class="it-name"><span class="it-idx">'+(i+1)+'</span>'+x+'</td>'
+      + '<td class="it-check"><input type="checkbox" data-grp="c" data-it="'+x+'" '+(on?'checked':'')+'></td>';
+    ctb.appendChild(tr);
+  });
+}
+function readEvalFromTables(){
+  var p={}, c={};
+  $$('#tblPraise input[type=checkbox]').forEach(function(inp){ if(inp.checked) p[inp.dataset.it]=1; });
+  $$('#tblCritic input[type=checkbox]').forEach(function(inp){ if(inp.checked) c[inp.dataset.it]=1; });
+  return {praise:p, critic:c};
+}
+function renderEval(){
+  var db = getDB(); var sid = $('#evalStudent').value;
+  if(!sid) { fillEvalTables({},{}); calcSummary(sid); $('#evalSavedTag').style.display='none'; return; }
+  var k = curEvalKey(); var ev = db.evals[k] || {sid:sid, date:$('#evalDate').value, praise:{}, critic:{}};
+  fillEvalTables(ev.praise, ev.critic);
+  var tag = $('#evalSavedTag');
+  if(db.evals[k]){ tag.style.display='inline-block'; tag.textContent='已保存：'+ev.date; }
+  else { tag.style.display='none'; }
+  calcSummary(sid);
+}
+function calcSummary(sid){
+  if(!sid) { $('#sumDay').textContent='0'; $('#sumWeek').textContent='0'; $('#sumMonth').textContent='0'; $('#sumTerm').textContent='0'; $('#sumYear').textContent='0'; $('#praiseStat').innerHTML=''; $('#criticStat').innerHTML=''; return; }
+  var db = getDB(); var now = new Date(); var today = now.toISOString().slice(0,10);
+  var ws = new Date(now); ws.setDate(now.getDate() - now.getDay());
+  var month = now.getMonth(), year = now.getFullYear();
+  var dayP=0, week=0, monthS=0, termS1=0, termS2=0, yearS=0;
+  var pStat = {}, cStat = {};
+  PRAISE.forEach(function(x){ pStat[x]=0; }); CRITIC.forEach(function(x){ cStat[x]=0; });
+  Object.keys(db.evals).filter(function(k){return k.indexOf(sid+'_')===0;}).forEach(function(k){
+    var e = db.evals[k]; var pc=0, cc=0;
+    PRAISE.forEach(function(x){ if(e.praise?.[x]) { pc++; pStat[x]++; } });
+    CRITIC.forEach(function(x){ if(e.critic?.[x]) { cc++; cStat[x]++; } });
+    var sc = pc*2 - cc*2; var d = new Date(e.date);
+    if(e.date === today) dayP = sc;
+    if(d >= ws) week += sc;
+    if(d.getFullYear()===year && d.getMonth()===month) monthS += sc;
+    if(d.getFullYear()===year && d.getMonth() < 7) termS1 += sc;   // 上学期：1-7月
+    else if(d.getFullYear()===year && d.getMonth() >= 7) termS2 += sc; // 下学期：8-12月
+    yearS += sc;
+  });
+  var term = termS1 + termS2;
+  $('#sumDay').textContent = (dayP>0?'+':'')+dayP;
+  $('#sumWeek').textContent = (week>0?'+':'')+week;
+  $('#sumMonth').textContent = (monthS>0?'+':'')+monthS;
+  $('#sumTerm').textContent = (term>0?'+':'')+term + '（上'+termS1+'/下'+termS2+'）';
+  $('#sumYear').textContent = (yearS>0?'+':'')+yearS;
+  $('#praiseStat').innerHTML = PRAISE.map(function(x){ return '<span class="item-stat"><span class="dot g"></span>'+x+' <b>'+pStat[x]+'</b></span>'; }).join('');
+  $('#criticStat').innerHTML = CRITIC.map(function(x){ return '<span class="item-stat"><span class="dot r"></span>'+x+' <b>'+cStat[x]+'</b></span>'; }).join('');
+}
+
+/* ---------- 成绩 / 等级 ---------- */
+function avgOf(db, sid){
+  var n=0, sum=0;
+  for(var i=1;i<=EXAM_COUNT;i++){ var v = +((db.scores['exam'+i]||{})[sid]); if(!isNaN(v)){ sum+=v; n++; } }
+  return n ? +(sum/n).toFixed(1) : null;
+}
+function renderExam(){
+  var db = getDB(); var ex = $('#examSel').value;
+  var tb = $('#tblScore tbody'); tb.innerHTML = '';
+  var info = db.examInfo[ex] || {};
+  $('#examName').value = info.name || ''; $('#examDate').value = info.date || '';
+  $('#examInfo').textContent = info.name ? '已备注：'+info.name+'（'+ (info.date||'未设日期') +'）' : '';
+  var scores = db.scores[ex] || {};
+  var allScores = db.students.map(function(s){ return +scores[s.id]; }).filter(function(v){return !isNaN(v);});
+  var q = quartiles(allScores);
+  var allStu = db.students;
+  var stu = curCls ? allStu.filter(function(s){return s.cls===curCls;}) : allStu;
+  var schoolSorted = allStu.slice().sort(function(a,b){ return (avgOf(db,b.id)||-1)-(avgOf(db,a.id)||-1); });
+  var clsSorted = {};
+  CLS.forEach(function(c){ clsSorted[c] = allStu.filter(function(s){return s.cls===c;}).sort(function(a,b){return (avgOf(db,b.id)||-1)-(avgOf(db,a.id)||-1);}); });
+  stu.forEach(function(s){
+    var sc = +scores[s.id]; var lv='-', cr='-', sr='-';
+    if(!isNaN(sc)){ lv = gradeOf(q, sc); cr = clsSorted[s.cls].findIndex(function(x){return x.id===s.id;})+1; sr = schoolSorted.findIndex(function(x){return x.id===s.id;})+1; }
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+s.id+'</td><td>'+s.cls+'</td><td>'+s.name+'</td>'
+      + '<td><input class="score" data-id="'+s.id+'" value="'+(isNaN(sc)?'':sc)+'"></td>'
+      + '<td>'+(lv==='-'?'-':'<span class="badge '+lv+'">'+lv+'</span>')+'</td>'
+      + '<td>'+cr+'</td><td>'+sr+'</td>';
+    tb.appendChild(tr);
+  });
+}
+function saveScoresFromInputs(){
+  var db = getDB(); var ex = $('#examSel').value; var scores = db.scores[ex] || {};
+  $$('#tblScore .score').forEach(function(inp){
+    var v = inp.value.trim(); scores[inp.dataset.id] = v==='' ? '' : Number(v);
+  });
+  db.scores[ex] = scores; saveDB(db);
+}
+function renderGrade(){
+  var db = getDB(); var cls = $('#gradeClass').value || curCls;
+  var tb = $('#tblGrade tbody'); tb.innerHTML = '';
+  var stu = cls ? db.students.filter(function(s){return s.cls===cls;}) : db.students;
+  stu.forEach(function(s){
+    var A=0,B=0,C=0,D=0;
+    for(var i=1;i<=EXAM_COUNT;i++){
+      var ex = 'exam'+i; var sc2 = db.scores[ex]||{}; var sc = +sc2[s.id];
+      if(isNaN(sc)) continue;
+      var all = db.students.map(function(x){ return +sc2[x.id]; }).filter(function(v){return !isNaN(v);});
+      var q = quartiles(all); var lv = gradeOf(q, sc);
+      if(lv==='A') A++; else if(lv==='B') B++; else if(lv==='C') C++; else D++;
+    }
+    var tot = A+B+C+D; var av = avgOf(db, s.id);
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+s.id+'</td><td>'+s.cls+'</td><td>'+s.name+'</td>'
+      + '<td>'+(av===null?'-':av)+'</td>'
+      + '<td>'+A+'</td><td>'+B+'</td><td>'+C+'</td><td>'+D+'</td>'
+      + '<td>'+tot+'</td>'
+      + '<td>'+(tot? Math.round(A/tot*100)+'%' : '-')+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------- 课堂表现汇总一览表 ---------- */
+function buildOvRow(db, s, now){
+  var ws = new Date(now); ws.setDate(now.getDate() - now.getDay());
+  var month = now.getMonth(), year = now.getFullYear();
+  var praise=0, critic=0, week=0, monthS=0, termS1=0, termS2=0, yearS=0, lastWeek=0;
+  var dow = now.getDay(); var wsStart=new Date(now); wsStart.setDate(now.getDate()-dow); var lsEnd=new Date(wsStart); lsEnd.setDate(wsStart.getDate()-1); var lsStart=new Date(lsEnd); lsStart.setDate(lsEnd.getDate()-6);
+  Object.keys(db.evals).filter(function(k){return k.indexOf(s.id+'_')===0;}).forEach(function(k){
+    var e = db.evals[k]; var pc=0, cc=0;
+    PRAISE.forEach(function(x){ if(e.praise?.[x]) pc++; });
+    CRITIC.forEach(function(x){ if(e.critic?.[x]) cc++; });
+    praise += pc; critic += cc;
+    var sc = pc*2 - cc*2; var d = new Date(e.date);
+    if(d >= ws) week += sc;
+    if(d>=lsStart && d<=lsEnd) lastWeek += sc;
+    if(d.getFullYear()===year && d.getMonth()===month) monthS += sc;
+    if(d.getFullYear()===year && d.getMonth() < 7) termS1 += sc;
+    else if(d.getFullYear()===year && d.getMonth() >= 7) termS2 += sc;
+    yearS += sc;
+  });
+  return {s:s, praise:praise, critic:critic, week:week, month:monthS, term:termS1+termS2, year:yearS, score:yearS, lastWeek:lastWeek, trend:week-lastWeek};
+}
+function fmtScore(v){ if(v===0) return '0'; return (v>0?'+':'')+v; }
+function scoreCls(v){ if(v>0) return 'score-pos'; if(v<0) return 'score-neg'; return ''; }
+function renderOv(){
+  var db = getDB(); var cls = $('#ovClass').value || curCls;
+  var list = cls ? db.students.filter(function(s){return s.cls===cls;}) : db.students.slice();
+  var now = new Date();
+  var rows = list.map(function(s){ return buildOvRow(db,s,now); });
+  var sk = $('#ovSort').value || 'score_desc';
+  var parts = sk.split('_'); var key = parts[0], dir = parts[1]||'desc';
+  rows.sort(function(a,b){
+    var va = (key==='name') ? a.s.name : a[key];
+    var vb = (key==='name') ? b.s.name : b[key];
+    if(key==='name') return dir==='asc' ? va.localeCompare(vb,'zh') : vb.localeCompare(va,'zh');
+    return dir==='asc' ? va-vb : vb-va;
+  });
+  // 概览卡片（按当前班级）
+  var totP=0,totC=0,pos=0,neg=0,sumAll=0;
+  rows.forEach(function(r){ totP+=r.praise; totC+=r.critic; sumAll+=r.score; if(r.score>0)pos++; else if(r.score<0)neg++; });
+  var avg = rows.length ? Math.round(sumAll/rows.length*10)/10 : 0;
+  var cards = $('#ovCards'); cards.innerHTML = '';
+  var data = [
+    ['总得分合计', sumAll, '全班累加'],
+    ['平均每人得分', avg, '总分/人数'],
+    ['表扬总次数', totP, '全学期'],
+    ['批评总次数', totC, '全学期'],
+    ['正向学生', pos+' 人', '得分>0'],
+    ['待关注学生', neg+' 人', '得分<0']
+  ];
+  data.forEach(function(d){ var div=document.createElement('div'); div.className='ov-mini'; div.innerHTML='<b>'+d[1]+'</b><span>'+d[0]+'</span>'; cards.appendChild(div); });
+  // 全班当周/当月表扬批评排行榜 + 趋势榜（本周 vs 上周，lastWeek/trend 由 buildOvRow 返回）
+  var board = $('#ovBoard'); board.innerHTML = '';
+  var weekPraise=[], weekCritic=[], monthPraise=[], monthCritic=[];
+  rows.forEach(function(r){
+    if(r.week>0) weekPraise.push(r); else if(r.week<0) weekCritic.push(r);
+    if(r.month>0) monthPraise.push(r); else if(r.month<0) monthCritic.push(r);
+  });
+  function takeTop(arr, key){ return arr.slice().sort(function(a,b){return Math.abs(b[key])-Math.abs(a[key]);}).slice(0,5); }
+  // 趋势榜：进步最快=本周-上周差值最大(正向)；待关注上升=差值最小/最负(本周比上周更差)
+  var trendUp = rows.filter(function(r){return r.trend>0;}).slice().sort(function(a,b){return b.trend-a.trend;}).slice(0,5);
+  var trendDown = rows.filter(function(r){return r.trend<0;}).slice().sort(function(a,b){return a.trend-b.trend;}).slice(0,5);
+  var boards = [
+    {cls:'praise', title:'本周表扬榜 TOP5', list:takeTop(weekPraise,'week'), key:'week', fmt:fmtScore, showTrend:true},
+    {cls:'critic', title:'本周待关注榜 TOP5', list:takeTop(weekCritic,'week'), key:'week', fmt:fmtScore, showTrend:true},
+    {cls:'praise', title:'本月表扬榜 TOP5', list:takeTop(monthPraise,'month'), key:'month', fmt:fmtScore},
+    {cls:'critic', title:'本月待关注榜 TOP5', list:takeTop(monthCritic,'month'), key:'month', fmt:fmtScore},
+    {cls:'trend', title:'⚡ 本周进步最快 TOP5', list:trendUp, key:'trend', fmt:fmtScore, isTrend:true},
+    {cls:'trend', title:'⚠️ 本周待关注上升 TOP5', list:trendDown, key:'trend', fmt:fmtScore, isTrend:true}
+  ];
+  boards.forEach(function(b){
+    var div=document.createElement('div'); div.className='board '+b.cls;
+    var ol='';
+    if(b.list.length){
+      ol='<ol>'+b.list.map(function(r,i){
+        var rv=b.fmt(r[b.key]);
+        var tag='';
+        if(b.isTrend){ var lw=(r.lastWeek>0?'+':(r.lastWeek<0?'-':'±'))+r.lastWeek; tag=' <span class="tag-trend">上周'+lw+'</span>'; }
+        else if(b.showTrend && r.lastWeek!==undefined){ var lw2=(r.lastWeek>0?'+':(r.lastWeek<0?'-':'±'))+r.lastWeek; tag=' <span class="trend-delta">上周'+lw2+'</span>'; }
+        return '<li><span class="rn">'+(i+1)+'.</span>'+r.s.name+'<span class="rv">'+rv+tag+'</span></li>';
+      }).join('')+'</ol>';
+    } else ol='<div class="empty">暂无数据</div>';
+    div.innerHTML='<h4><span class="bc"></span>'+b.title+'</h4>'+ol;
+    board.appendChild(div);
+  });
+  // 表头排序指示
+  $$('#tblOv th .sortable').forEach(function(th){ th.classList.remove('asc','desc'); if(th.dataset.sk===key) th.classList.add(dir==='asc'?'asc':'desc'); });
+  // 表格
+  var tb = $('#tblOv tbody'); tb.innerHTML = '';
+  rows.forEach(function(r){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+r.s.id+'</td><td>'+r.s.cls+'</td><td>'+r.s.name+'</td>'
+      + '<td>'+r.praise+'</td><td>'+r.critic+'</td>'
+      + '<td class="'+scoreCls(r.week)+'">'+fmtScore(r.week)+'</td>'
+      + '<td class="'+scoreCls(r.month)+'">'+fmtScore(r.month)+'</td>'
+      + '<td class="'+scoreCls(r.term)+'">'+fmtScore(r.term)+'</td>'
+      + '<td class="'+scoreCls(r.year)+'">'+fmtScore(r.year)+'</td>'
+      + '<td class="'+scoreCls(r.score)+'" style="font-weight:800;">'+fmtScore(r.score)+'</td>';
+    tb.appendChild(tr);
+  });
+  var c3 = db.students.filter(function(s){return s.cls==='高三3班';}).length;
+  var c5 = db.students.filter(function(s){return s.cls==='高三5班';}).length;
+  var scope = cls ? cls : '全部（3班 '+c3+' / 5班 '+c5+'）';
+  $('#ovCount').textContent = '范围：'+scope+' · 共 '+rows.length+' 人';
+}
+function exportOvCSV(){
+  var db = getDB(); var cls = $('#ovClass').value || curCls;
+  var list = cls ? db.students.filter(function(s){return s.cls===cls;}) : db.students.slice();
+  var now = new Date(); var rows = list.map(function(s){ return buildOvRow(db,s,now); });
+  var sk = $('#ovSort').value || 'score_desc'; var parts=sk.split('_'); var key=parts[0],dir=parts[1]||'desc';
+  rows.sort(function(a,b){ var va=(key==='name')?a.s.name:a[key], vb=(key==='name')?b.s.name:b[key]; if(key==='name') return dir==='asc'?va.localeCompare(vb,'zh'):vb.localeCompare(va,'zh'); return dir==='asc'?va-vb:vb-va; });
+  var esc = function(v){ v=String(v); return /[,"\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  var head = ['学号','班级','姓名','表扬次数','批评次数','本周得分','本月得分','本学期得分','一学年得分','总得分'];
+  var lines = [head.join(',')];
+  rows.forEach(function(r){ lines.push([r.s.id,r.s.cls,r.s.name,r.praise,r.critic,fmtScore(r.week),fmtScore(r.month),fmtScore(r.term),fmtScore(r.year),fmtScore(r.score)].map(esc).join(',')); });
+  var blob = new Blob(['\ufeff'+lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='课堂表现汇总_'+(cls||'全部')+'_'+Date.now()+'.csv'; a.click();
+  toast('已导出 CSV');
+}
+function exportCurrentExamXlsx(){
+  var db = getDB(); var ex = $('#examSel').value;
+  var info = db.examInfo[ex] || {};
+  var scores = db.scores[ex] || {};
+  var allScores = db.students.map(function(s){ return +scores[s.id]; }).filter(function(v){return !isNaN(v);});
+  var q = quartiles(allScores);
+  var allStu = db.students;
+  var stu = curCls ? allStu.filter(function(s){return s.cls===curCls;}) : allStu;
+  var schoolSorted = allStu.slice().sort(function(a,b){ return (avgOf(db,b.id)||-1)-(avgOf(db,a.id)||-1); });
+  var clsSorted = {};
+  CLS.forEach(function(c){ clsSorted[c] = allStu.filter(function(s){return s.cls===c;}).sort(function(a,b){return (avgOf(db,b.id)||-1)-(avgOf(db,a.id)||-1);}); });
+  var head = ['学号','班级','姓名','分数','等级','班级排名','校排名'];
+  var rows = [head];
+  stu.forEach(function(s){
+    var sc = +scores[s.id]; var lv='', cr='', sr='';
+    if(!isNaN(sc)){ lv = gradeOf(q, sc); cr = clsSorted[s.cls].findIndex(function(x){return x.id===s.id;})+1; sr = schoolSorted.findIndex(function(x){return x.id===s.id;})+1; }
+    rows.push([s.id, s.cls, s.name, isNaN(sc)?'':sc, lv, cr, sr]);
+  });
+  ensureXLSX(function(){
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch:8},{wch:10},{wch:12},{wch:8},{wch:8},{wch:12},{wch:12}];
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, ex);
+    var fname = (info.name ? info.name.replace(/[\\/:*?"<>|]/g,'_')+'_' : '') + ex + '_' + (info.date||'') + '_成绩表.xlsx';
+    XLSX.writeFile(wb, fname);
+    toast('已导出当前测验 Excel');
+  });
+}
+function exportAllExamsXlsx(){
+  var db = getDB();
+  ensureXLSX(function(){
+    var allStu = db.students;
+    var stu = curCls ? allStu.filter(function(s){return s.cls===curCls;}) : allStu;
+    var schoolSorted = allStu.slice().sort(function(a,b){ return (avgOf(db,b.id)||-1)-(avgOf(db,a.id)||-1); });
+    var clsSorted = {};
+    CLS.forEach(function(c){ clsSorted[c] = allStu.filter(function(s){return s.cls===c;}).sort(function(a,b){return (avgOf(db,b.id)||-1)-(avgOf(db,a.id)||-1);}); });
+    var wb = XLSX.utils.book_new();
+    var exported = 0;
+    for(var i=1;i<=EXAM_COUNT;i++){
+      var ex = 'exam'+i; var info = db.examInfo[ex] || {};
+      var scores = db.scores[ex] || {};
+      var allScores = stu.map(function(s){ return +scores[s.id]; }).filter(function(v){return !isNaN(v);});
+      var q = quartiles(allScores);
+      var head = ['学号','班级','姓名','分数','等级','班级排名','校排名'];
+      var rows = [head];
+      stu.forEach(function(s){
+        var sc = +scores[s.id]; var lv='', cr='', sr='';
+        if(!isNaN(sc)){ lv = gradeOf(q, sc); cr = clsSorted[s.cls].findIndex(function(x){return x.id===s.id;})+1; sr = schoolSorted.findIndex(function(x){return x.id===s.id;})+1; }
+        rows.push([s.id, s.cls, s.name, isNaN(sc)?'':sc, lv, cr, sr]);
+      });
+      var ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{wch:8},{wch:10},{wch:12},{wch:8},{wch:8},{wch:12},{wch:12}];
+      var sheetName = ('测验'+i + (info.name?'_'+info.name.replace(/[\\/:*?"<>|]/g,'_'):'')).slice(0,31);
+      XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      exported++;
+    }
+    var scope = curCls ? curCls : '全年级';
+    var fname = '15次测验成绩汇总_' + scope.replace(/[\\/:*?"<>|]/g,'_') + '_' + Date.now() + '.xlsx';
+    XLSX.writeFile(wb, fname);
+    toast('已导出全部 '+exported+' 次测验为一个 Excel（'+scope+'）');
+  });
+}
+/* ---------- 导入 Excel 名单 ---------- */
+function importRosterExcel(file){
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var buf = ev.target.result;
+    var isXlsx = new Uint8Array(buf).slice(0,4).toString() === '8075342';
+    if(isXlsx){
+      toast('正在解析 Excel…');
+      if(typeof XLSX === 'undefined'){
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        s.onload = function(){ parseXlsx(buf); };
+        document.head.appendChild(s);
+        return;
+      }
+      parseXlsx(buf);
+    } else {
+      var txt = new TextDecoder().decode(buf);
+      var rows = txt.split(/\r?\n/).map(function(l){ return l.split(/[\t,]/).map(function(c){return c.replace(/"/g,'').trim();}); });
+      finishImport(rows);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function parseXlsx(buf){
+  var wb = XLSX.read(buf, {type:'array'}); var ws = wb.Sheets[wb.SheetNames[0]];
+  var rows = XLSX.utils.sheet_to_json(ws, {header:1});
+  finishImport(rows);
+}
+function finishImport(rows){
+  var db = getDB(); db.students = []; var n = 0;
+  rows.forEach(function(r){
+    var cls = (r[0]||'').toString().trim(), name = (r[1]||r[2]||'').toString().trim();
+    if(!name || !cls) return;
+    if(/班级|姓名|class/i.test(name)) return;
+    if(CLS.indexOf(cls) !== -1){ if(addStudent(cls,name)) n++; }
+  });
+  saveDB(db); renderRoster(); toast('已导入 '+n+' 名学生');
+}
+
+/* ---------- 成绩 Excel 导入 ---------- */
+function ensureXLSX(cb){
+  if(typeof XLSX !== 'undefined'){ cb(); return; }
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  s.onload = cb; s.onerror = function(){ toast('SheetJS 加载失败，请检查网络'); };
+  document.head.appendChild(s);
+}
+function detectCol(rows, keys){
+  for(var c=0; c<4; c++){ for(var r=0;r<Math.min(rows.length,3);r++){ var v=(rows[r][c]||'').toString().toLowerCase(); if(keys.some(function(k){return v.indexOf(k)!==-1;})) return c; } } return -1;
+}
+function importScoresFromExcel(buf){
+  ensureXLSX(function(){
+    var wb = XLSX.read(buf, {type:'array'}); var ws = wb.Sheets[wb.SheetNames[0]];
+    var rows = XLSX.utils.sheet_to_json(ws, {header:1});
+    if(!rows.length){ toast('Excel 为空'); return; }
+    var cn = +($('#impColName').value); if($('#impColName').value==='auto') cn = detectCol(rows,['姓名','name','学生']);
+    var cs = +($('#impColScore').value); if($('#impColScore').value==='auto') cs = detectCol(rows,['分数','成绩','score','grade','总分']);
+    var cc = ($('#impColClass').value==='') ? -1 : +($('#impColClass').value);
+    if(cn<0||cs<0){ toast('未识别到姓名/分数列，请手动选择列'); return; }
+    var db = getDB(); var ex = $('#examSel').value; var scores = db.scores[ex] || {};
+    var byName = {}; db.students.forEach(function(s){ (byName[s.name]=byName[s.name]||[]).push(s); });
+    var matched=0, unmatched=0, nomatch=[], updated=0;
+    for(var i=1;i<rows.length;i++){
+      var r=rows[i]; var nm=(r[cn]||'').toString().trim(), sv=(r[cs]||'').toString().trim();
+      if(!nm||!sv||isNaN(Number(sv))) continue;
+      var cand = byName[nm]||[]; var stu=null;
+      if(cand.length===1) stu=cand[0];
+      else if(cand.length>1 && cc>=0){ var ccand=(r[cc]||'').toString().trim(); stu = cand.find(function(s){return s.cls===ccand;})||cand[0]; }
+      if(stu){ scores[stu.id]=Number(sv); matched++; if(!stu._touched){updated++;stu._touched=true;} }
+      else { unmatched++; if(nomatch.indexOf(nm)===-1) nomatch.push(nm); }
+    }
+    db.scores[ex]=scores; saveDB(db);
+    renderExam(); renderGrade();
+    var tag = '已匹配 '+matched+' 条';
+    if(unmatched) tag += '｜未匹配 '+unmatched+' 条（'+nomatch.slice(0,5).join('、')+(nomatch.length>5?'…':'')+'）';
+    $('#impScoreLog').textContent = tag; $('#impScoreLog').style.background='#e8f5e9';
+    toast('导入完成：'+tag);
+  });
+}
+
+/* ---------- 绑定 ---------- */
+function bind(){
+  $$('.tabbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('.tabbtn').forEach(function(x){ x.classList.remove('active'); });
+      $$('.tab').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      var t = $('#tab-'+b.dataset.tab); if(t) t.classList.add('active');
+      if(b.dataset.tab==='grades') renderGrade();
+      if(b.dataset.tab==='ov') renderOv();
+    });
+  });
+  $('#btnAdd').addEventListener('click', function(){
+    if(addStudent($('#addClass').value, $('#addName').value)){ $('#addName').value=''; renderRoster(); toast('已添加'); }
+    else toast('该班已存在此学生');
+  });
+  $$('.cs-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('.cs-btn').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      curCls = b.dataset.cls || '';
+      $('#rosterFilter').value = curCls;
+      $('#evalClass').value = curCls || '高三3班';
+      if(!curCls) $('#gradeClass').value = '';
+      fillEvalStudent(); renderRoster(); renderExam(); renderGrade(); renderOv();
+      $('#ovClass').value = curCls || '';
+      toast(curCls ? '已切换到 '+curCls : '已显示全部班级');
+    });
+  });
+  $('#rosterFilter').addEventListener('change', function(){ renderRoster(); });
+  var rs = $('#rosterSearch');
+  rs.addEventListener('input', function(){ renderRoster(); });
+  rs.addEventListener('keyup', function(e){ if(e.key==='Escape'){ rs.value=''; renderRoster(); } });
+  $('#btnClearSearch').addEventListener('click', function(){ rs.value=''; renderRoster(); rs.focus(); });
+  $('#btnLoadBuiltin').addEventListener('click', loadBuiltin);
+  $('#btnClearRoster').addEventListener('click', function(){
+    if(!confirm('确定清空全部名册？')) return;
+    var db = getDB(); db.students = []; saveDB(db); renderRoster(); toast('已清空');
+  });
+  $('#tblRoster').addEventListener('click', function(e){
+    if(e.target.dataset.del){ var db=getDB(); db.students=db.students.filter(function(s){return s.id!==e.target.dataset.del;}); saveDB(db); renderRoster(); toast('已删除'); }
+  });
+  $('#fileRoster').addEventListener('change', function(e){ var f=e.target.files[0]; if(f) importRosterExcel(f); });
+  $('#evalClass').addEventListener('change', function(){ $('#evalSearch').value=''; applyEvalSearch(); renderEval(); });
+  var es = $('#evalSearch');
+  es.addEventListener('input', function(){ applyEvalSearch(); });
+  es.addEventListener('keyup', function(e){ if(e.key==='Escape'){ es.value=''; applyEvalSearch(); } });
+  $('#btnClearEvalSearch').addEventListener('click', function(){ es.value=''; applyEvalSearch(); es.focus(); });
+  $('#evalStudent').addEventListener('change', renderEval);
+  $('#evalDate').addEventListener('change', renderEval);
+  $('#btnNewEval').addEventListener('click', function(){
+    var db=getDB(); var sid=$('#evalStudent').value; var d=$('#evalDate').value || new Date().toISOString().slice(0,10);
+    if(!sid) return; var k=evalKey(sid,d);
+    if(!db.evals[k]) db.evals[k]={sid:sid, date:d, praise:{}, critic:{}};
+    saveDB(db); renderEval(); toast('已新建/打开 '+d);
+  });
+  $('#btnSaveEval').addEventListener('click', function(){
+    var db=getDB(); var sid=$('#evalStudent').value; var d=$('#evalDate').value || new Date().toISOString().slice(0,10);
+    if(!sid){ toast('请先选择学生'); return; }
+    var k=evalKey(sid,d); var data=readEvalFromTables();
+    db.evals[k]={sid:sid, date:d, praise:data.praise, critic:data.critic};
+    saveDB(db); renderEval(); toast('当日评价已保存（'+d+'）');
+  });
+  $('#tblPraise').addEventListener('change', function(e){
+    var t=e.target; if(t.dataset.grp!=='p') return;
+    var tr=t.closest('tr'); if(t.checked) tr.classList.add('on-good'); else tr.classList.remove('on-good');
+  });
+  $('#tblCritic').addEventListener('change', function(e){
+    var t=e.target; if(t.dataset.grp!=='c') return;
+    var tr=t.closest('tr'); if(t.checked) tr.classList.add('on-bad'); else tr.classList.remove('on-bad');
+  });
+  var exSel = $('#examSel');
+  for(var i=1;i<=EXAM_COUNT;i++){ var o=document.createElement('option'); o.value='exam'+i; o.textContent='测验'+i; exSel.appendChild(o); }
+  exSel.addEventListener('change', renderExam);
+  $('#btnSaveExam').addEventListener('click', function(){
+    var db=getDB(); var ex=$('#examSel').value;
+    db.examInfo[ex]={name:$('#examName').value.trim(), date:$('#examDate').value};
+    saveDB(db); renderExam(); toast('已保存测验信息');
+  });
+  $('#tblScore').addEventListener('change', function(e){
+    if(e.target.classList.contains('score')){ saveScoresFromInputs(); renderExam(); renderGrade(); }
+  });
+  $('#btnImportScores').addEventListener('click', function(){
+    var f = $('#fileScoreImport').files[0]; if(!f){ toast('请先选择 Excel 文件'); return; }
+    var reader = new FileReader();
+    reader.onload = function(ev){ importScoresFromExcel(ev.target.result); };
+    reader.readAsArrayBuffer(f);
+  });
+  $('#btnExportExamXlsx').addEventListener('click', exportCurrentExamXlsx);
+  $('#btnExportAllExamsXlsx').addEventListener('click', exportAllExamsXlsx);
+  $('#btnExport').addEventListener('click', function(){
+    var db=getDB(); var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+    a.download='课堂评价系统备份_'+Date.now()+'.json'; a.click(); toast('备份已导出');
+  });
+  $('#btnImport').addEventListener('click', function(){ $('#fileImport').click(); });
+  $('#fileImport').addEventListener('change', function(e){
+    var f=e.target.files[0]; if(!f) return;
+    f.text().then(function(t){ saveDB(JSON.parse(t)); renderRoster(); renderExam(); renderGrade(); toast('备份已导入'); });
+  });
+  $('#btnReset').addEventListener('click', function(){
+    if(!confirm('确定重置全部数据？此操作不可恢复！')) return;
+    localStorage.removeItem('skms'); location.reload();
+  });
+  $('#btnFillDemo').addEventListener('click', function(){
+    var db=getDB();
+    for(var i=1;i<=EXAM_COUNT;i++){ var ex='exam'+i; var sc=db.scores[ex]||{};
+      db.students.forEach(function(s){ if(sc[s.id]==='' || sc[s.id]==null) sc[s.id]=Math.floor(42+Math.random()*59); });
+      db.scores[ex]=sc;
+    }
+    saveDB(db); renderExam(); renderGrade(); toast('已生成15次示例成绩');
+  });
+  $('#ovClass').addEventListener('change', renderOv);
+  $('#ovSort').addEventListener('change', renderOv);
+  $('#btnExportOv').addEventListener('click', exportOvCSV);
+  $$('#tblOv th .sortable').forEach(function(th){
+    th.addEventListener('click', function(){
+      var sk = th.dataset.sk; var cur = $('#ovSort').value; var parts=cur.split('_'); var dir='desc';
+      if(parts[0]===sk){ dir = (parts[1]==='desc')?'asc':'desc'; }
+      $('#ovSort').value = sk+'_'+dir; renderOv();
+    });
+  });
+  // 顶部班级切换器联动汇总一览表的班级下拉
+  var _origCs = null;
+  $$('.cs-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      if($('#tab-ov').classList.contains('active')){ $('#ovClass').value = curCls || ''; renderOv(); }
+    });
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function initApp(){
+  var db = getDB();
+  if(db.students.length === 0) loadBuiltin(); else renderRoster();
+  $('#evalDate').value = new Date().toISOString().slice(0,10);
+  renderEvalHead();
+  bind(); renderEval(); renderExam(); renderGrade(); renderOv();
+}
+function init(){
+  bindAccount();
+  var u=getCurUser();
+  if(u && findAccount(u.username)){ // 已有会话且账号仍有效
+    $('#loginWrap').style.display='none'; $('#appMain').classList.add('in'); refreshUserArea(); renderAcct(); initApp(); return;
+  }
+  ensureAdminInit(); // 无账号则进初始化，否则显示登录
+  refreshUserArea();
+}
+init();
+</script>
+<script src="./mobile.js"></script>
+</body>
+</html>
